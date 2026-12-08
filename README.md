@@ -35,7 +35,7 @@ plugin under its old name `claude-code-nextjs-skills`, uninstall that and instal
 | Skill | Description |
 |-------|-------------|
 | [shadcn](skills/shadcn/) | shadcn/ui component management |
-| [icons](skills/icons/) | Sourcing icons, flags, file-type badges and brand logos (Iconify, svgl) |
+| [icons](skills/icons/) | Sourcing icons, flags, file-type badges, brand logos, site icons, crests and coats of arms (Iconify, svgl, Wikidata and Wikimedia Commons) |
 | [frontend-design](skills/frontend-design/) | Distinctive visual direction and typography for new or reshaped UI |
 | [web-design-guidelines](skills/web-design-guidelines/) | UI/UX review against Web Interface Guidelines |
 | [chrome-devtools](skills/chrome-devtools/) | Live browser inspection via Chrome DevTools MCP (DOM, console, network, performance) |

@@ -1,6 +1,6 @@
 ---
 name: icons
-description: Sources icons, country flags, file-type marks and brand logos that fit the app's existing visual language. Use when adding an icon, finding an official logo, building a language switcher, or the project's icon library has no match. Covers Iconify and svgl; use frontend-design for overall visual direction and shadcn for general component installation.
+description: Sources icons, country flags, file-type marks, brand logos, websites' own site icons, team crests and coats of arms that fit the app's existing visual language. Use when adding an icon, finding an official logo, a news site's or source's icon, a crest or coat of arms, building a language switcher, or the project's icon library has no match. Covers Iconify, svgl and Wikidata with Wikimedia Commons; use frontend-design for overall visual direction and shadcn for general component installation.
 license: MIT
 ---
 
@@ -15,11 +15,14 @@ when the mark represents a brand, country or file type, then check it in context
 |---|---|
 | UI glyph | The project's existing library |
 | Country flag | Iconify: `circle-flags`, `flag`, `flagpack`; `tabler-flags` is keyed by English country name (`tabler-flags:finland`) |
+| Flag or coat of arms of a municipality, region or state | Wikidata `P41` (flag image) and `P94` (coat of arms image), which name the Wikimedia Commons file |
+| Sports club or league crest | The club's or league's own files, or a set the project already holds; no open catalogue covers them |
 | Colour file-type mark | Iconify: `vscode-icons`, `catppuccin`, `material-icon-theme` |
 | Colour brand logo or wordmark | svgl, including its light/dark variants |
 | Monochrome brand logo | Iconify: `simple-icons` |
 | Tech or infrastructure logo | Iconify: `logos`, `devicon`, `skill-icons` |
 | A mark absent from catalogs | The organization's official brand assets |
+| A website's own square mark (a news medium in a source list, a citation chip) | The site's touch or manifest icon, after its robots.txt (see [Site icons](#site-icons)) |
 | Custom glyph or spot illustration no catalog has | Generate it with an image model, through a media-generation skill when one is installed (SVG output where the model offers it) |
 
 These are search starting points, not guaranteed coverage or blanket licences.
@@ -84,6 +87,72 @@ at `https://svgl.app/r/{name}.json`. Follow the project's package manager and
 existing registry configuration. If shadcn is absent, use the raw asset rather
 than initializing a component system just to add a logo.
 
+## Crests, coats of arms and many flags
+
+Club and league crests are trademarks, and no open catalogue holds them: Iconify
+and svgl have few or none. Take the file from the club's or league's own press or
+brand material, or reuse a set the project already holds, and note where each
+file came from. Show a crest unaltered and only to identify its team, and bring
+its terms to the project's owner before a public release. A missing crest is left
+out, never drawn.
+
+For a place's arms or flag, Wikidata is the index and Wikimedia Commons the store:
+
+- Take the list of places from an authority, not from a category page. Statistics
+  Finland's classification API lists the current Finnish municipalities:
+  `https://data.stat.fi/api/classifications/v2/classifications/kunta_1_<year>0101/classificationItems?content=data&meta=max&lang=fi&format=json`.
+- Resolve each place to its Wikidata item through its Wikipedia article
+  (`action=query&prop=pageprops&ppprop=wikibase_item`) or `wbsearchentities`, and
+  check `P31` (instance of), so that a village, a former municipality or a
+  namesake abroad is not taken for the place meant.
+- Read `P94` or `P41` from `wbgetentities` (`props=claims`) and skip deprecated
+  values. Do not build Commons file names from a pattern such as
+  `<Name>.vaakuna.svg`: it misses some places and gives a merged municipality the
+  arms it had before the merger.
+- Commons `action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=<px>`
+  returns a ready-made thumbnail (`thumburl`) and the file's licence
+  (`extmetadata.LicenseShortName`). Check the licence of each file: arms confirmed
+  by a public decision are usually public domain, but a redrawn file can be
+  CC BY-SA, which needs attribution or leaving out.
+- A city's marketing logo is a trademark and no substitute for its arms.
+
+Wikimedia throttles anonymous scripts: send the descriptive `User-Agent` its
+[policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy)
+asks for, put up to 50 titles or ids in one request, pause a few seconds between
+requests and back off on a 429.
+
+For a table from country names to flags, take the whole flag set in one file (see
+Iconify above) and the names from CLDR instead of typing them:
+`new Intl.DisplayNames(["fi"], { type: "region" }).of("SE")` gives `Ruotsi`, and
+Python's `babel` holds the same data.
+
+When data supplies the names (a team, a place), give a mark only to a name on a
+fixed list and only as the kind of thing the data calls it: a short name such as
+`Inter` is several clubs, and a wrong crest is worse than none.
+
+## Site icons
+
+A source list or a citation chip shows a website by the icon the site serves browsers.
+
+- Ask the host's robots.txt for your own user agent first (`urllib.robotparser`). When it
+  disallows you, fetch nothing from that host, neither directly nor through a favicon
+  service or a proxy, which is the same file by another road. Ask the person instead: they
+  save the icon in their browser, or tell you to save it in theirs.
+- Take the URL the front page names in `<link rel="apple-touch-icon">` (about 180 px) or in
+  its web app manifest's `icons` (192–512 px). The bare `/apple-touch-icon.png` is often a
+  404, and `/favicon.ico` is 16–32 px and blurs. Some browser extensions rewrite a page's
+  icon links (Claude in Chrome marks the tab it drives with its own), so in a browser read
+  them from `fetch(location.href)` or the manifest, not from the live DOM.
+- Saving in a browser: on the site's own page, draw the icon onto a canvas at the stored
+  size and download `canvas.toDataURL("image/webp")`; a cross-origin image needs
+  `crossOrigin = "anonymous"` and CORS from its host, or the canvas is tainted. Chrome lets
+  a tab start one download by itself and holds later ones for a permission an agent does not
+  see, so use a fresh tab per file.
+- Wikidata's logo property (`P154`) usually holds a wide wordmark that does not read in a
+  small square, so it does not replace the site icon.
+- Scale only, keep the content, and note where each file came from. A site icon is a
+  trademark: show it only to name the site.
+
 ## Without network
 
 Iconify and svgl are online services. Offline, search the installed icon
@@ -108,6 +177,10 @@ placeholder; do not draw one.
 - Iconify's `simple-icons` set keeps marks whose owners asked for removal as
   `hidden: true` in its set JSON (LinkedIn, for example): they still download but are
   missing from search. Take those from svgl or the brand's own assets.
+- An SVG from an open wiki or an unknown site can carry script. Show it through
+  `<img>` or rasterise it; inline it only after reading it. Hundreds of small
+  colour marks shown at one size are also lighter as rasters at two to three
+  times that size (WebP) than as SVGs.
 - Put an accessible name on icon-only controls; hide decorative SVGs next to
   equivalent text. A missing icon downloads as `Not found` text (Iconify) or
   an HTML page (svgl), so check that each saved file starts with `<svg`, and

@@ -54,6 +54,14 @@ performance guarantees.
   [hybrid-search.md](references/hybrid-search.md#where-each-arm-fails-long-questions-and-short-terms)).
 - **BM25 is not available everywhere**: managed hosts differ (Neon removed
   `pg_search`). Plain FTS with the fixes below is often enough.
+- **Return full text only for the results you show.** A search function that
+  returns every fused candidate's chunk text spends most of its bytes on rows
+  that dedup, gates or the reranker then drop. Where the host bills egress
+  (Supabase Free includes 5 GB a month), this can become the largest item.
+  For the shortlist, return ids, scores, a snippet and a text hash if
+  you compare passages. Then fetch the text for the final top-k with one
+  `WHERE id = ANY(...)` query. A reranker that reads passages needs text only
+  for the head it reorders.
 
 ## Silent failures
 

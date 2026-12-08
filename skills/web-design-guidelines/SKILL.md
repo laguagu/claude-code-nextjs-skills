@@ -16,7 +16,7 @@ Review files for compliance with Web Interface Guidelines.
 2. Read the specified files (or prompt user for files/pattern)
 3. Check against all rules in the guidelines
 
-   For accessibility reviews, also check these where the guidelines do not cover them: contrast (WCAG 2.2 AA: text 4.5:1, large text and required non-text UI contrast 3:1, with applicable exceptions), status not shown by colour alone, target size (WCAG 2.5.8: >=24 by 24 CSS px with its exceptions; 44px on touch is advisory), mobile input font-size >=16px, and focus moving into and back from modal dialogs per the [APG dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+   For accessibility reviews, also check these where the guidelines do not cover them: contrast (WCAG 2.2 AA: text 4.5:1, large text and required non-text UI contrast 3:1, with applicable exceptions), status not shown by colour alone, target size (WCAG 2.5.8: >=24 by 24 CSS px with its exceptions; 44px on touch is advisory), mobile input font-size >=16px, focus moving into and back from modal dialogs per the [APG dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), text that zooms to 200% (`rem` font sizes; a fluid `clamp()` maximum at most 2.5 times its minimum) and reflows at 320 CSS px without horizontal scrolling (WCAG 1.4.4, 1.4.10; no fixed widths or `nowrap` on running text), and text containers that survive WCAG 1.4.12 text spacing (no fixed height on text that can wrap).
 
 4. Output findings in the terse `file:line` format
 
