@@ -30,6 +30,7 @@ Initializes shadcn/ui in an existing project or creates a new project (when `--n
 | `--template <template>` | `-t`  | Template (next, vite, start, react-router, astro, laravel) | —       |
 | `--base <base>`         | `-b`  | Component library (`base`, `radix` or `aria`)             | —       |
 | `--preset [name]`       | `-p`  | Preset configuration (named, code, or URL)                | —       |
+| `--base <base>`         | `-b`  | Component library (`base`, `radix`, `aria`, `ui-sdk`)     | —       |
 | `--yes`                 | `-y`  | Skip confirmation prompt                                  | `true`  |
 | `--defaults`            | `-d`  | Use defaults (`--template=next --preset=nova`)            | `false` |
 | `--force`               | `-f`  | Force overwrite existing configuration                    | `false` |
@@ -187,7 +188,7 @@ button
   examples  https://raw.githubusercontent.com/.../examples/button-example.tsx
 ```
 
-Some components include an `api` link to the underlying library (e.g. `cmdk` for the command component).
+Some components include an `api` link to the underlying library (e.g. `cmdk` for the command component). In a `ui-sdk` project the `docs` link points to ui-sdk.dev (or to the Base UI page for shadcn-only components), and the same UI SDK pages ship in `node_modules/@ui-sdk/react/docs/`.
 
 ### `diff` — Check for updates
 
@@ -226,7 +227,7 @@ Displays project info and `components.json` configuration. Run this first to dis
 | Field                | Type             | Meaning                                                                                                   |
 | -------------------- | ---------------- | --------------------------------------------------------------------------------------------------------- |
 | `style`              | `string`         | Visual style (e.g. `nova`, `vega`)                                                                        |
-| `base`               | `string`         | Primitive library (`radix`, `base` or `aria`) — determines component APIs and available props             |
+| `base`               | `string`         | Primitive library (`radix`, `base`, `aria` or `ui-sdk`) — determines component APIs and available props   |
 | `rsc`                | `boolean`        | RSC flag from config                                                                                      |
 | `typescript`         | `boolean`        | TypeScript flag (`tsx` in `components.json`)                                                              |
 | `iconLibrary`        | `string \| null` | Icon library — determines icon import package (e.g. `lucide-react`, `@tabler/icons-react`)                |
@@ -319,4 +320,4 @@ Ask the user first: **overwrite**, **partial**, **merge**, or **skip** existing 
 - **Merge** → `npx shadcn@latest init --preset <code> --force --no-reinstall`, then run `npx shadcn@latest info` to get the list of installed components and use the [smart merge workflow](./SKILL.md#updating-components) to update them one by one, preserving local changes. Use when the user has customized components.
 - **Skip** → `npx shadcn@latest init --preset <code> --force --no-reinstall`. Only updates config and CSS variables, leaves existing components as-is.
 
-Always run preset commands inside the user's project directory. `apply` only works in an existing project with a `components.json` file. The CLI automatically preserves the current base (`base`, `radix` or `aria`) from `components.json`. If you must use a scratch/temp directory (e.g. for `--dry-run` comparisons), pass `--base <current-base>` explicitly — preset codes do not encode the base.
+Always run preset commands inside the user's project directory. `apply` only works in an existing project with a `components.json` file. The CLI automatically preserves the current base (`base`, `radix`, `aria` or `ui-sdk`) from `components.json`. If you must use a scratch/temp directory (e.g. for `--dry-run` comparisons), pass `--base <current-base>` explicitly — preset codes do not encode the base.

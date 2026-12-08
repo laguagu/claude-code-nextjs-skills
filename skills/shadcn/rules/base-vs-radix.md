@@ -1,6 +1,6 @@
 # Base vs Radix
 
-API differences between `base` and `radix`. Check the `base` field from `npx shadcn@latest info`.
+API differences between `base` and `radix`. Check the `base` field from `npx shadcn@latest info`. For `ui-sdk`, read [ui-sdk.md](./ui-sdk.md): it follows the base examples here except for `nativeButton`, Select's placeholder and Slider.
 
 This comparison covers those two bases. For `aria`, read the React Aria component docs returned by `shadcn docs <component>`; do not substitute the Base UI or Radix composition API. React Aria is a supported third base ([official announcement](https://ui.shadcn.com/docs/changelog/2026-07-react-aria)).
 
