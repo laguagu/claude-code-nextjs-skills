@@ -18,6 +18,16 @@ needs one answer, a whole-setup audit needs the inventory below.
   cost and use, failing or slow hooks, what loads every session, and the subagent-model and
   parallel-session lines from `/usage`. It takes several minutes. Use it as the inventory,
   and weigh what it suggests removing against the findings below before changing anything.
+- **Audits for prompts and harness code written for older models:** in a Claude Code version
+  that has them, the claude-api skill's prompt audit checks instruction files and skills
+  (`/doctor prompt-audit [path]`) or an app's prompts and tool descriptions
+  (`/claude-api prompt-audit`) for text written for older models, outgrown or contradicting
+  instructions, and `/claude-api harness-audit` checks an app's own loop code (limits, tool
+  results, context management, subagents, injected reminders, request settings). Each reports
+  and proposes a diff without applying it, and treats each removal as a hypothesis to measure: run
+  the harness's own evals before and after accepting changes and compare score and cost, with
+  the owner's approval of the budget when an eval calls a paid model (`/claude-api build-eval`
+  builds an eval where there is none, and `/claude-api cost-optimize` ranks what lowers spend).
 - **What loads every session:** instruction files, the skill list (count, near-duplicate
   names and descriptions), plugins (each can bring skills, hooks, MCP servers and
   agents), MCP servers, custom subagents and hooks that inject context.
@@ -66,8 +76,38 @@ Opus 5.5 runs long audits and migrations with parallel subagents well when each 
 is independent (one service per subagent) and the lead checks each subagent's evidence
 before accepting it. This reconciles with the single-writer rule: parallel writers get
 separate files or worktrees and no shared decisions. Long runs keep their task list in
-a file, state what "done" means and which stops are wanted, and give the lead a time
-budget or elapsed time when finishing sooner matters.
+a file, state what "done" means and which stops are wanted, and, when finishing sooner
+matters, append elapsed time against a budget set somewhat above the wanted time to each
+message; the budget is advisory, so keep a hard timeout.
+
+**Remove structure the model no longer needs** ([Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/),
+[Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#task-scope-and-over-verification)).
+Structure added for older models (verification steps, fixed workflows, scripted reasoning,
+tight budgets) caps a newer one, and the right amount moves with each model. On a small
+support-desk benchmark with Opus 5.5, each pattern raised cost per ticket with no accuracy
+gain: a "double-check your work" step about 23%, a reviewer on every tool call about 89%,
+mandatory delegation to a specialist about 55% (both it and the lead looked up the same
+order) and a "be extra careful" line about 11%. Claude Code removed over 80% of its system
+prompt for Opus 5 and Fable 5 with no measurable loss on its coding evals. Check that:
+
+- verification is one check of the finished work against stated completion criteria that
+  sends specific failures back with a retry limit, not a ritual or an intermediate review
+  (Claude Code's `/goal` sets such a condition: a small model judges it after each turn from
+  what the session shows, without calling tools, and work goes on until it is met or judged
+  impossible, so an unattended run also needs a turn or time limit);
+- instructions give the goal, its reason and the completion criteria, prescribe steps only
+  where order or completeness matters, and say for each rule kept when it applies and why;
+- tools are general with simple interfaces (shell, SQL) rather than overlapping
+  single-purpose ones; keep a narrow tool where it enforces a boundary or a test showed it helps;
+- delegation is described by when it pays off, not mandated, and work is split by the
+  context each part needs, not into fixed roles that mirror an org chart;
+- the model sees the time and token limits it works under, none hidden or too small for the
+  task, the prompt says whether to finish quickly or use what is available, and hard limits
+  stay as a backstop. With a visible countdown, a
+  6,000-token budget for a 12-ticket shift left 41% of each shift's last five tickets
+  resolved against 100% at 40,000, and the model wrote hand-off notes nothing picked up;
+- an unattended run has a tool to report problems such as missing files, failing
+  credentials or a tool that fails silently.
 
 **Keep the always-listed skill set small and distinct** ([Lost in Implicit Routing, arXiv 2610.18522](https://arxiv.org/abs/2610.18522)).
 With 1,000 irrelevant skills listed, agents loaded the relevant skill far less often
@@ -92,13 +132,17 @@ same task.
 which links each model's own guide). Effort is the main control and its starting level
 differs by model (Opus 5.5 `medium`, Fable 5.2 `high`): read the guide for the model
 the harness runs, and keep `xhigh` and `max` for work where a quality gain was measured.
-Steer thinking with effort, not prompt lines: remove "think carefully" lines and, on Fable 5.2,
+Steer thinking with effort, not prompt lines: remove "think carefully" lines, forced
+reasoning tags and think tools that interleaved thinking replaces, and, on Fable 5.2,
 "answer without deliberating" lines, which it no longer follows at `medium` and above (on
 Opus 5.5 at `low`, such a line can still cut thinking when time to first token matters; keep
-it only where quality was measured). Name the early stops to avoid and the stops wanted, keep
-confirmation for destructive actions, name the exact actions an approval rule covers, and
-mark pasted text. Make the agent loop treat a text-only end of turn as a report, not
-completion, and wait for running background commands and subagents before it ends the task.
+it only where quality was measured). A prompt or schema field asking the model to write out
+its reasoning can be declined as `reasoning_extraction`; read summarized thinking
+(`display: "summarized"`, not the default) or ask for a short explanation instead. Emphasis (IMPORTANT, MUST, "be extra careful") is an
+uncalibrated signal: when work looks shallow, raise effort before adding words. Name the
+early stops to avoid and the stops wanted, keep confirmation for destructive actions, name
+the exact actions an approval rule covers, and mark pasted text. Make the agent loop treat a
+text-only end of turn as a report, not completion, and wait for running background commands and subagents before it ends the task.
 
 **Reread what a harness carries over to a newer model** ([Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#review-instructions-written-for-earlier-models)).
 Check standing instructions to delegate and which model subagents run on by default;
