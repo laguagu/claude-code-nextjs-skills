@@ -45,6 +45,9 @@ tools from sandboxed code), `createBashTool`/`createWebFetchTool`
 GitHub Copilot and Grok Build harness adapters, and from 7.1.3 history helpers
 (`mapToolResults`, `splitMessages`, summary messages, `validateModelMessages`)
 and `tokenUsage()` for actual provider usage across steps and calls.
+`experimental_decide` needs a provider with a `decisionModel` factory (the list
+is in `03-ai-sdk-core/32-decisions.mdx`); `@ai-sdk/azure` 4.0.141 has none, so
+use structured output there.
 
 ## Important boundaries
 
