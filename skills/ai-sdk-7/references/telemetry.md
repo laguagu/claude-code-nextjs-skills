@@ -30,6 +30,11 @@ Callback sets differ by core function/agent type. Custom integrations can
 subscribe to the `ai:telemetry` diagnostics channel
 (`AI_SDK_TELEMETRY_TRACING_CHANNEL`) rather than wrapping each call.
 
+A durable WorkflowAgent run spans processes; to report it as one trace, use
+one `OpenTelemetryIdGenerator` as the tracer provider's `idGenerator` and
+`sampler` and pass it as `new OpenTelemetry({ durable })` (section "Durable
+WorkflowAgent runs" in the telemetry guide).
+
 Read `ai/docs/03-ai-sdk-core/60-telemetry.mdx`, installed `@ai-sdk/otel` types and
 [telemetry docs](https://ai-sdk.dev/docs/ai-sdk-core/telemetry) for exact capture
 defaults and integration options.

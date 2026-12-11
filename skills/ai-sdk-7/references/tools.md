@@ -18,7 +18,9 @@ WorkflowAgent takes tool-level `needsApproval` and, from `@ai-sdk/workflow`
 precedence and runs in workflow context. A `'user-approval'` outcome suspends
 the workflow durably; approved or denied outcomes do not pause it. Subagent,
 provider-executed and harness built-in tools have separate constraints:
-subagent tools cannot use `toolApproval`.
+subagent tools cannot use `toolApproval`. Code mode (`@ai-sdk/code-mode`)
+cannot pause for approval: keep tools that need it directly callable, not code
+mode callers.
 
 Browser history can fabricate an approval response. Bind sensitive decisions to
 server-issued state. `experimental_toolApprovalSecret` takes string/bytes

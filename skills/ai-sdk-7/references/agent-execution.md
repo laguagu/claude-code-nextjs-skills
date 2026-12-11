@@ -31,6 +31,9 @@ the durable model steps. Only `'user-approval'` suspends the workflow: approved
 calls run in the same step, denied calls get an `execution-denied` result. Older
 versions have only `needsApproval`. UI types come from
 `InferWorkflowAgentUIMessage`. It replaces Workflow DevKit's `DurableAgent`.
+It does not take every ToolLoopAgent option (`experimental_steering`,
+`onStepError`, `experimental_toolCallers` among them); the workflow-agent
+guide's table lists the unsupported and reshaped ones.
 `@ai-sdk/workflow` 2.0.66 onward peer-requires `workflow ^5.1.0`. Install
 `workflow@5`; the `workflow@beta` tag points to an older, incompatible 5.0 beta. Signed approvals use
 `experimental_toolApprovalSecret: { environmentVariable }` so raw keys are not

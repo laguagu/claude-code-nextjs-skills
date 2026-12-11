@@ -17,6 +17,13 @@ decisions do not need a fabricated user response. Continue with
 (or `...WithToolCalls` for client-executed tools). The client `useChat`
 `onFinish` keeps its name in v7.
 
+Input during a response: `useChat({ experimental_queue: true })` keeps the
+input enabled and sends queued messages after each response (in memory, lost
+on reload); a correction to the response in progress needs server steering
+and renders as a `steering-message` part ([steering.md](steering.md)).
+`WebSocketChatTransport` from `ai` runs the chat over one WebSocket; the
+server implements its wire protocol (`ai/docs/04-ai-sdk-ui/21-transport.mdx`).
+
 Persist validated UI messages for UI restoration. Preserve protocol-valid
 tool-call/result and provider context when building model history; do not
 strip all non-text parts as a universal fix.

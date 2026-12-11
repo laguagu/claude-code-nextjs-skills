@@ -1,6 +1,6 @@
 ---
 name: ai-sdk-7
-description: "Vercel AI SDK v7 development and migration. Use when building or upgrading AI SDK 7 apps, especially ToolLoopAgent, WorkflowAgent, HarnessAgent, Claude Code/Codex/Pi harnesses, runtimeContext, toolsContext, toolApproval, telemetry, reasoning, file or skill uploads, realtime, video generation, or v6-to-v7 breaking changes. For version discovery, v6 code and general doc lookup use ai-sdk."
+description: "Vercel AI SDK v7 development and migration. Use when building or upgrading AI SDK 7 apps, especially ToolLoopAgent, WorkflowAgent, HarnessAgent, Claude Code/Codex/Pi harnesses, steering a running agent, runtimeContext, toolsContext, toolApproval, telemetry, reasoning, file or skill uploads, realtime, video generation, or v6-to-v7 breaking changes. For version discovery, v6 code and general doc lookup use ai-sdk."
 compatibility: "TypeScript/JavaScript projects using AI SDK 7; Node.js >=22; AI SDK packages are ESM-only."
 ---
 
@@ -9,6 +9,9 @@ compatibility: "TypeScript/JavaScript projects using AI SDK 7; Node.js >=22; AI 
 Apply this skill to `ai@7`; use `ai-sdk` to resolve unknown versions and
 for v6 maintenance. Match provider and UI package versions to the
 project. AI SDK 7 requires Node.js 22+ and AI SDK packages are ESM-only.
+Minors ship monthly and 7.1.0 collected features released across 7.0.x
+patches: confirm a name in the installed docs/types instead of inferring
+support from the minor version.
 
 Read the resolved `ai/docs/`, provider docs and installed source/types first;
 each `ai-sdk.dev/docs/...` link in this skill has an offline copy under `ai/docs/`
@@ -26,13 +29,31 @@ a fresh check before adding long-lived wrappers.
 | Claude Code/Codex/Pi runtime | `HarnessAgent` from `@ai-sdk/harness/agent` + adapter + sandbox package |
 | OpenTelemetry | `registerTelemetry(new OpenTelemetry())`, `@ai-sdk/otel` |
 | Stalled calls | `timeout`: ms or `{ totalMs, stepMs, firstChunkMs, chunkMs, toolMs }` |
+| Failed stream step | `streamRetries` (opt-in, reruns that step); `maxRetries` covers only failures before streaming |
+| User corrects a running loop | `experimental_createSteering()` → `experimental_steering`, [steering.md](references/steering.md) |
+| Sequential tool calls | `toolCallConcurrency: 1` (default runs a step's calls concurrently) |
+| Many tools | `toolSearch()` with `deferLoading: true` tools; found tools load on the next step |
+
+Also added by 7.1, documented in `ai/docs/`: per-step settings
+(`temperature`, `reasoning`, ...) from `prepareStep`, `onStepError`,
+`experimental_streamTextLowMemory`, `WebSocketChatTransport` and `useChat`
+`experimental_queue`, `experimental_decide`/`experimental_extract`, batch
+(`experimental_startBatch`), streaming speech, transcription and translation,
+`experimental_startVideo`, code mode (`@ai-sdk/code-mode`: the model calls
+tools from sandboxed code), `createBashTool`/`createWebFetchTool`
+(`@ai-sdk/tool-bash`, `@ai-sdk/tool-web-fetch`), the Cline, Cursor, fx,
+GitHub Copilot and Grok Build harness adapters, and from 7.1.3 history helpers
+(`mapToolResults`, `splitMessages`, summary messages, `validateModelMessages`)
+and `tokenUsage()` for actual provider usage across steps and calls.
 
 ## Important boundaries
 
 - Text functions and ToolLoopAgent use `instructions`; loop limits use
   `isStepCount`. Core, agent and server UI-stream helpers use `onEnd`/`onStepEnd`
   (`onFinish` remains a deprecated alias); client `useChat`/`Chat` keeps
-  `onFinish`.
+  `onFinish`. A step that fails before producing a result calls `onStepError`
+  instead of `onStepEnd` (streamText aborts call `onAbort`), so per-step
+  cleanup or accounting needs both.
 - `prepareStep` instruction/message overrides carry forward. Results such as
   `usage` and tool arrays aggregate all steps; `finalStep` preserves final-step
   access, and is awaited for streams.
@@ -48,9 +69,9 @@ a fresh check before adding long-lived wrappers.
 
 ## Core shape
 
-Checked with `ai@7.0.124`, `@ai-sdk/react@4.0.127`, `zod@4.6.5`, React 19 and
-TypeScript 5.9: `tsc --noEmit`, plus a mock-model run through one tool step and
-the follow-up answer. A string model resolves through the AI Gateway.
+Checked with `ai@7.1.4`, `@ai-sdk/react@4.0.200`, `zod@4.6.7`, React 19 and
+TypeScript 5.9: `tsc --noEmit` (a mock-model run through one tool step and the
+follow-up answer passed on 7.0.124). A string model resolves through the AI Gateway.
 
 ```ts
 // app/api/chat/route.ts
@@ -104,11 +125,12 @@ export default function Chat() {
 ```
 
 The v6 spellings (`system`, `stepCountIs`, `result.toUIMessageStreamResponse()`)
-still compile in 7.0.124; `system` and the response method are deprecated.
+still compile in 7.1.4; `system` and the response method are deprecated.
 
 ## Read for the feature
 
 - [Agents](references/agent-execution.md): in-memory/durable execution and context.
+- [Steering](references/steering.md): messages into a running loop or harness turn, chat steer route.
 - [Harnesses](references/harnesses.md): runtime-owned sessions and permissions.
 - [Core functions](references/core-functions.md): output, stream and result contracts.
 - [Tools](references/tools.md): approval boundaries, MCP Apps and sandbox handles.

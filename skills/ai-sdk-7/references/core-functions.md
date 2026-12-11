@@ -8,7 +8,10 @@ description: generateText, streamText, output, settings, streams, and result sha
 Use text functions with `Output` for validated structured output. Keep system
 instructions in top-level `instructions`; v7 rejects system messages in input
 history by default. `allowSystemInMessages` is an explicit compatibility option
-for trusted history, not browser-controlled instructions.
+for trusted history, not browser-controlled instructions. From 7.0.155 the
+text functions no longer validate `messages` against the `ModelMessage` schema
+at runtime: validate untrusted history yourself (`validateUIMessages`, or
+`validateModelMessages` from 7.1.3).
 
 `streamText` exposes `stream` instead of `fullStream`. Its `onChunk` can
 receive boundary, lifecycle and terminal parts as well as text/tool data.
