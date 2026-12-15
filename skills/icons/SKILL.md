@@ -1,6 +1,6 @@
 ---
 name: icons
-description: Sources icons, country flags, file-type marks, brand logos, websites' own site icons, team crests and coats of arms that fit the app's existing visual language. Use when adding an icon, finding an official logo, a news site's or source's icon, a crest or coat of arms, building a language switcher, or the project's icon library has no match. Covers Iconify, svgl and Wikidata with Wikimedia Commons; use frontend-design for overall visual direction and shadcn for general component installation.
+description: Sources icons, country flags, file-type marks, brand logos (also AI models, coding agents, MCP and sports leagues), websites' own site icons, team crests and coats of arms that fit the app's existing visual language. Use when adding an icon, finding an official logo such as Claude, Copilot, Gemini, MCP or UFC, a news site's or source's icon, a crest or coat of arms, building a language switcher, or the project's icon library has no match. Covers Iconify, svgl, LobeHub and Wikidata with Wikimedia Commons; use frontend-design for overall visual direction and shadcn for general component installation.
 license: MIT
 ---
 
@@ -16,10 +16,12 @@ when the mark represents a brand, country or file type, then check it in context
 | UI glyph | The project's existing library |
 | Country flag | Iconify: `circle-flags`, `flag`, `flagpack`; `tabler-flags` is keyed by English country name (`tabler-flags:finland`) |
 | Flag or coat of arms of a municipality, region or state | Wikidata `P41` (flag image) and `P94` (coat of arms image), which name the Wikimedia Commons file |
-| Sports club or league crest | The club's or league's own files, or a set the project already holds; no open catalogue covers them |
+| Sports league or organization (UFC, NHL, Premier League) | Iconify: `thesvg-color`, `simple-icons` |
+| Sports club crest | The club's own files, or a set the project already holds; no open catalogue covers clubs |
 | Colour file-type mark | Iconify: `vscode-icons`, `catppuccin`, `material-icon-theme` |
-| Colour brand logo or wordmark | svgl, including its light/dark variants |
-| Monochrome brand logo | Iconify: `simple-icons` |
+| AI model, coding agent or MCP mark (Claude, Claude Code, Codex, Copilot, Gemini, Antigravity, Cursor, MCP) | [LobeHub icons](#ai-models-and-agents); svgl's `AI` category for light/dark variants |
+| Colour brand logo or wordmark | svgl, including its light/dark variants; then Iconify `thesvg-color` |
+| Monochrome brand logo | Iconify: `simple-icons`, `thesvg` |
 | Tech or infrastructure logo | Iconify: `logos`, `devicon`, `skill-icons` |
 | A mark absent from catalogs | The organization's official brand assets |
 | A website's own square mark (a news medium in a source list, a citation chip) | The site's touch or manifest icon, after its robots.txt (see [Site icons](#site-icons)) |
@@ -87,10 +89,20 @@ at `https://svgl.app/r/{name}.json`. Follow the project's package manager and
 existing registry configuration. If shadcn is absent, use the raw asset rather
 than initializing a component system just to add a logo.
 
+## AI models and agents
+
+LobeHub's `@lobehub/icons-static-svg` (MIT package; the marks stay their owners' trademarks)
+holds about 360 AI providers, models, agents and tools, each in up to three files: `<name>.svg`
+(`currentColor`), `<name>-color.svg` (not every mark has one) and `<name>-text.svg` (wordmark).
+Fetch `https://unpkg.com/@lobehub/icons-static-svg@latest/icons/<name>.svg`; the file names are
+listed at `.../icons/?meta`. Names run together: `claudecode`, `geminicli`, `githubcopilot`
+(GitHub's) and `copilot` (Microsoft's). Save the file into the project rather than linking
+the CDN.
+
 ## Crests, coats of arms and many flags
 
-Club and league crests are trademarks, and no open catalogue holds them: Iconify
-and svgl have few or none. Take the file from the club's or league's own press or
+Club crests are trademarks, and no open catalogue holds them: Iconify
+and svgl have few or none. Leagues and organizations are another matter (see the table). Take the file from the club's or league's own press or
 brand material, or reuse a set the project already holds, and note where each
 file came from. Show a crest unaltered and only to identify its team, and bring
 its terms to the project's owner before a public release. A missing crest is left
